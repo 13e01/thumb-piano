@@ -39,6 +39,8 @@ header .t{flex:1}
 h1{font-size:21px;line-height:1.1;margin:0;font-weight:800;letter-spacing:-.01em}
 #status{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 header .b{background:none}
+#infoBtn{width:46px;padding:0;flex:none}#infoBtn .g{width:24px;height:24px;stroke-width:2.2;vertical-align:middle}
+@media(max-width:400px){header{gap:6px}header .b{padding-inline:11px}}
 #note{background:var(--ink);color:#fff;padding:9px 16px;font-size:15px;flex:none}
 #home .in{flex:1;min-height:0;display:flex;flex-direction:column}
 #list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
@@ -60,7 +62,7 @@ header .b{background:none}
 @media(max-height:480px){header .b{min-height:42px}#note{padding-block:5px;font-size:14px}#list button{min-height:52px;padding-block:3px}}
 </style>
 <section id="home">
-  <header><div class="t"><h1>Thumb piano</h1><div id="status" role="status"></div></div><button class="b fs" aria-label="Fullscreen">Full</button><button class="b" id="setBtn">Settings</button></header>
+  <header><div class="t"><h1>Thumb piano</h1><div id="status" role="status"></div></div><button class="b fs" aria-label="Fullscreen">Full</button><button class="b" id="setBtn">Settings</button><button class="b" id="infoBtn" aria-label="About Thumb Piano" aria-haspopup="dialog"><svg class="g" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11.5v5M12 7.5v.01"/></svg></button></header>
   <div id="note" role="alert" hidden></div>
   <div class="in"><div id="list" aria-label="Songs"></div>
   <div id="opt"><h2 id="oT"></h2><p id="oI"></p><p id="oH" hidden></p>
@@ -126,6 +128,20 @@ header .b{background:none}
   <label class="row" id="paSp"><span>Speed</span><input type="range" id="p-speed" data-s="speed" data-u="%" min="40" max="130" step="5"><output></output></label>
   <div class="acts"><button class="b go" id="resume">Continue</button><button class="b" id="again">Restart</button><button class="b" id="paSet">Settings</button><button class="b" id="paHome">Songs</button></div></div></section>
 <section id="result" class="ov" hidden role="dialog" aria-label="Results"><div class="box"><h2 id="reT"></h2><div class="res" id="re"></div><p id="reM"></p><div class="acts"><button class="b go" id="reAgain">Play again</button><button class="b" id="reHome">Songs</button><button class="b" id="reFix">Correct timing</button></div></div></section>
+
+<style>
+#about .hd{display:flex;align-items:stretch;background:var(--yel);border-bottom:2px solid var(--ink);position:sticky;top:0;z-index:1}
+#about h2{flex:1;display:flex;align-items:center;border:0;background:none}
+#abX{width:50px;padding:0;border:0;border-left:2px solid var(--ink);border-radius:0;background:none}
+#about p.ld{font-size:19px;font-weight:700;line-height:1.2;margin-top:14px}
+#about a.b{display:flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;color:inherit}
+#about a.go{min-height:54px;font-size:19px;color:var(--yel)}#about a.go .g{fill:currentColor;stroke-width:1.5;width:22px;height:22px}
+#about a.go:active,.pad #about a.go:focus,#about a.go:focus-visible{color:var(--ink)}
+#abM{font-weight:700;color:var(--red)}
+</style>
+<section id="about" class="ov" hidden role="dialog" aria-modal="true" aria-labelledby="abT"><div class="box"><div class="hd"><h2 id="abT">Thumb Piano</h2><button class="b" id="abX" aria-label="Close"><svg class="g" viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div>
+  <p class="ld">A gamepad-powered piano and rhythm game.</p><p>Source code available on GitHub.</p><p>Enjoying Thumb Piano? Support the project by giving it a star on GitHub.</p><p id="abM" role="status" hidden>The browser blocked the new tab. Tap the button on the screen to open GitHub.</p>
+  <div class="acts"><a class="b go" id="abStar" href="https://github.com/13e01/thumb-piano" target="_blank" rel="noopener"><svg class="g" viewBox="0 0 24 24"><path d="M12 3l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4-5.7-3.2-5.7 3.2 1.2-6.4L2.8 9.7l6.4-.8Z"/></svg>Star on GitHub</a><a class="b" id="abSrc" href="https://github.com/13e01/thumb-piano" target="_blank" rel="noopener">View source code</a></div></div></section>
 
 <style>
 #set{z-index:7}
@@ -844,11 +860,12 @@ addEventListener('pagehide',()=>{leave();flush()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){leave();flush();ctx?.suspend?.()}else{if(ctx)startAudio();if(mode==='play')wake(true);draw()}});
 
 /* ---------- Screens ---------- */
-const LAYER={home:'home',pause:'pause',result:'result',set:'set',cal:'cal'};
+const LAYER={home:'home',pause:'pause',result:'result',set:'set',cal:'cal',about:'about'};
 const menu=()=>mode!=='play';let setFrom='home';
 function show(m){
-  mode=m;$('home').hidden=!(m==='home'||m==='set'&&setFrom==='home'||m==='cal'&&setFrom==='home');$('play').hidden=!$('home').hidden;
-  for(const k of ['pause','result','set','cal'])$(k).hidden=m!==k;
+  mode=m;$('home').hidden=!(m==='home'||m==='about'||m==='set'&&setFrom==='home'||m==='cal'&&setFrom==='home');$('play').hidden=!$('home').hidden;
+  for(const k of ['pause','result','set','cal','about'])$(k).hidden=m!==k;
+  $('home').inert=m==='about';
   for(const p of pads.values()){hush(p);p.chord=-1}
   document.querySelectorAll('[data-g]').forEach(e=>e.hidden=!G||G.watch);$('free').hidden=!!G;$('bar').hidden=!G;
   $('pT').textContent=G?G.song.t:'Free play';$('pS').textContent=G?G.speed+'%, '+(G.watch?'watching':G.both?'with chords':'melody'):'';
@@ -878,6 +895,10 @@ $('start').onclick=()=>startSong(S.song);
 $('pauseBtn').onclick=openPause;$('resume').onclick=resume;$('again').onclick=$('reAgain').onclick=()=>startSong(G.song.id,G.parts);$('paHome').onclick=$('reHome').onclick=home;
 $('reFix').onclick=()=>{S.inLat=clamp(S.inLat+G.mean,-60,250);save();$('reFix').hidden=true;$('reM').textContent=`Done. Button delay is now ${S.inLat} ms.`;$('reAgain').focus()};
 $('octUp').onclick=()=>shiftOct(1);$('octDn').onclick=()=>shiftOct(-1);
+/* About. A controller press does not count as a tap, so a browser may refuse it a new tab: say so instead of failing silently. */
+const openAbout=()=>{silence();$('abM').hidden=true;show('about');$('abStar').focus()},closeAbout=()=>{show('home');$('infoBtn').focus()};
+function openLink(a){const w=window.open(a.href,'_blank');if(w)w.opener=null;$('abM').hidden=!!w}
+$('infoBtn').onclick=openAbout;$('abX').onclick=closeAbout;$('about').addEventListener('click',e=>{if(e.target===$('about'))closeAbout()});
 $('setBtn').onclick=()=>openSet('home');$('paSet').onclick=()=>openSet('pause');$('close').onclick=closeSet;$('sound').onclick=startAudio;
 const canFS=document.fullscreenEnabled||document.webkitFullscreenEnabled;
 for(const b of document.querySelectorAll('.fs')){b.hidden=!canFS;b.onclick=()=>{
@@ -1004,12 +1025,12 @@ $('calBox').addEventListener('pointerdown',e=>{e.preventDefault();calTap(pT(e))}
 
 /* ---------- Gamepad navigation: moves to the nearest control in that direction ---------- */
 const NAV={b12:'u',b13:'d',b14:'l',b15:'r','a1-':'u','a1+':'d','a0-':'l','a0+':'r'};
-const items=()=>[...$(LAYER[mode]).querySelectorAll('button,select,input')].filter(e=>!e.hidden&&e.offsetParent!==null&&!e.classList.contains('fs')&&!e.closest('nav'));
+const items=()=>[...$(LAYER[mode]).querySelectorAll('button,select,input,a')].filter(e=>!e.hidden&&e.offsetParent!==null&&!e.classList.contains('fs')&&!e.closest('nav'));
 function nav(d){
   const e=document.activeElement,l=items();if(!l.length)return;
   if(!l.includes(e)){(mode==='home'?$('s-'+S.song):l[0]).focus();return}
   if((d==='l'||d==='r')&&(e.type==='range'||e.tagName==='SELECT')){adjust(e,d==='r'?1:-1);return}
-  if(mode==='home'&&d==='d'&&e.id==='setBtn'){$('s-free').focus();$('list').scrollTop=0;return}
+  if(mode==='home'&&d==='d'&&(e.id==='setBtn'||e.id==='infoBtn')){$('s-free').focus();$('list').scrollTop=0;return}
   const box=x=>(x.closest('.row')||x).getBoundingClientRect(),a=box(e),v=d==='u'||d==='d',s=d==='d'||d==='r'?1:-1,mid=r=>v?[(r.top+r.bottom)/2,(r.left+r.right)/2]:[(r.left+r.right)/2,(r.top+r.bottom)/2];
   let best=null,bs=1e9;const [am,ao]=mid(a);
   for(const x of l){if(x===e)continue;const r=box(x),[m,o]=mid(r),g=(m-am)*s;if(g<4)continue;const over=v?Math.min(a.right,r.right)-Math.max(a.left,r.left):Math.min(a.bottom,r.bottom)-Math.max(a.top,r.top),q=g+(over>2?0:2000+Math.abs(o-ao)*2);if(q<bs){bs=q;best=x}}
@@ -1023,9 +1044,9 @@ function adjust(e,d){
 function confirm_(){
   const e=document.activeElement;if(!items().includes(e)){nav('d');return}
   if(mode==='home'&&e.dataset.id){startSong(e.dataset.id);return}
-  if(e.tagName==='BUTTON')e.click();else adjust(e,1);
+  if(e.tagName==='A')openLink(e);else if(e.tagName==='BUTTON')e.click();else adjust(e,1);
 }
-function back(){if(mode==='pause')resume();else if(mode==='result')home();else if(mode==='set')closeSet();else if(mode==='cal')calEnd();else if(mode==='home')$('s-'+S.song).focus()}
+function back(){if(mode==='pause')resume();else if(mode==='result')home();else if(mode==='set')closeSet();else if(mode==='cal')calEnd();else if(mode==='about')closeAbout();else if(mode==='home')$('s-'+S.song).focus()}
 function menuPad(p,edges,t){
   document.body.classList.add('pad');
   if(mode==='cal'&&K&&K.run){for(const x of edges)if(p.on[x]&&x[0]==='b'){calTap(evT);return}return}
@@ -1034,7 +1055,7 @@ function menuPad(p,edges,t){
     const was=mode;
     if(NAV[x]){nav(NAV[x]);p.rep={t:x,at:t+380}}
     else if(x==='b0')confirm_();else if(x==='b1')back();
-    else if(x===p.map.menu){if(mode==='pause')resume();else if(mode==='home')openSet('home');else if(mode==='set')closeSet()}
+    else if(x===p.map.menu){if(mode==='pause')resume();else if(mode==='home')openSet('home');else if(mode==='set')closeSet();else if(mode==='about')closeAbout()}
     else if(x==='b4'||x==='b5'){const d=x==='b5'?1:-1;if(mode==='set'){tab=TABS[(TABS.indexOf(tab)+d+4)%4];renderTab(null)}else if(mode==='home')adjust($('h-speed'),d*2)}
     else if(x==='b3'){if(mode==='set')clearBind();else if(mode==='home')adjust($('h-parts'),1)}
     if(mode!==was||capture)return;

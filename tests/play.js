@@ -91,6 +91,32 @@ await tap(1);await ev(()=>{X.startSong('twinkle','melody')});await w(100);await 
 await tap(9);await ev(()=>document.getElementById('paHome').click());await w(250);
 await p.reload();await w(300);await ev(()=>{P[0]=mk()});await w(500);T('persist',await ev(()=>[X.S.maps.standard.sharp,X.S.oct,X.S.best.twinkle?.acc>0]),['b5',5,true]);
 await p.setViewportSize({width:844,height:390});await w(200);await shot('home-l');T('no overflow',await ev(()=>document.documentElement.scrollWidth<=innerWidth));
+// About dialog
+const URL_='https://github.com/13e01/thumb-piano',abt=()=>p.isVisible('#about');
+await p.setViewportSize({width:390,height:844});await w();
+for(let i=0;i<20&&!['setBtn','infoBtn'].includes(await id());i++)await tap(12);await tap(15);T('gamepad reaches info button',await id(),'infoBtn');await shot('home-info');
+await tap(0);T('gamepad opens About',[await abt(),await mode(),await id()],[true,'about','abStar']);
+T('links',await ev(()=>[...document.querySelectorAll('#about a')].map(a=>[a.textContent.trim(),a.href,a.target,a.rel])),[['Star on GitHub',URL_,'_blank','noopener'],['View source code',URL_,'_blank','noopener']]);
+await shot('about-p');
+const ab=new Set();for(let i=0;i<5;i++){ab.add(await id());await tap(13)}T('gamepad reaches every control',[...ab].sort(),['abSrc','abStar','abX']);
+const quiet=()=>ev(()=>[X.held.size,X.ringing.size,X.mode,X.G===null]);
+await ev(()=>{P[0].axes=[0,-1,0,0];H([14,12,2,3,6])});await w(150);await p.keyboard.down('KeyD');await w();T('no notes while open',await quiet(),[0,0,'about',true]);await p.keyboard.up('KeyD');await ev(()=>{P[0].axes=[0,0,0,0]});await H([]);
+await ev(()=>{window.opened=[];window.realOpen=window.open;window.open=(u,t)=>{opened.push([u,t]);return null};document.getElementById('abStar').focus()});await tap(0);
+T('gamepad opens link in new tab',await ev(()=>opened),[[URL_,'_blank']]);T('blocked tab explained',await p.isVisible('#abM'));await shot('about-blocked');await ev(()=>{window.open=realOpen});
+await tap(1);T('B closes, focus returns',[await abt(),await mode(),await id()],[false,'home','infoBtn']);
+await tap(0);await tap(9);T('Menu closes',await abt(),false);
+await p.keyboard.press('Enter');T('Enter opens',await abt(),true);await p.keyboard.press('Escape');T('Esc closes',await abt(),false);
+await c.route('https://github.com/**',r=>r.fulfill({body:'ok'}));
+for(const [vw,vh] of [[320,568],[360,640],[390,844],[568,320],[640,360],[844,390]]){
+  await p.setViewportSize({width:vw,height:vh});await w(120);
+  T('header fits '+vw+'x'+vh,await ev(()=>{const h=document.querySelector('header'),b=[...h.children].filter(e=>!e.hidden).map(e=>e.getBoundingClientRect());return h.scrollWidth<=innerWidth&&b.at(-1).right<=innerWidth&&b.every((r,i)=>!i||r.left>=b[i-1].right-1)}));
+  await p.tap('#infoBtn');const g=await ev(()=>{const b=document.querySelector('#about .box'),r=b.getBoundingClientRect();return{open:!document.getElementById('about').hidden,fits:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight,scroll:b.scrollHeight-b.clientHeight,small:[...b.querySelectorAll('a,button')].filter(e=>e.getBoundingClientRect().height<44).length}});
+  T('About fits '+vw+'x'+vh,g,{open:true,fits:true,scroll:0,small:0});await shot('about-'+vw);
+  if(vw===844){await p.setViewportSize({width:390,height:844});await w(120);T('stays open on rotation',await abt());await p.setViewportSize({width:844,height:390});await w(120)}
+  if(vw%4)await p.touchscreen.tap(4,vh-4);else await p.tap('#abX');await w();T('touch closes '+vw,await abt(),false);
+}
+await p.tap('#infoBtn');for(const s of ['#abStar','#abSrc']){const [n]=await Promise.all([c.waitForEvent('page'),p.tap(s)]);await n.waitForLoadState();T('touch opens new tab '+s,n.url(),URL_);await n.close();await w()}
+T('game page stayed',[await mode(),p.url().startsWith('file:')],['about',true]);await p.tap('#abX');await w();
 await ev(()=>{navigator.getGamepads=()=>{throw new DOMException('x','SecurityError')}});await w(100);console.log('   blocked:',await p.textContent('#note'));
 console.log({ok,bad,errs,screenshots:OUT});await b.close();if(bad||errs.length)process.exit(1);
 })().catch(e=>{console.error(e);process.exit(1)});
